@@ -28,39 +28,111 @@ Veritabanı (**`supplement`**), veri bütünlüğünü korumak ve tekrarları ö
 
 ---
 
-## Öne Çıkan Teknik Özellikler
+## Veritabanı İlişki Diyagramı (ER Diagram)
 
-* **Otomatik Stok ve İndirim Senkronizasyonu:** `sp_new_insert_Table_OrderDetail` prosedürü çalıştırıldığında;
-  1. Ürünün güncel satış fiyatı üzerinden satır ara toplamı (`SubTotal`) hesaplanır.
-  2. İlgili ürünün stoğu (`Table_Product.Stock`) satılan adet kadar otomatik düşürülür.
-  3. `Table_StockMovement` tablosuna sipariş numarasıyla birlikte otomatik stok çıkış kaydı eklenir.
-  4. Siparişe bağlı kampanyanın indirim oranı (`DiscountRate`) çekilerek siparişin genel toplam tutarı (`TotalPrice`) otomatik güncellenir.
-* **Hazır Görünümler (Views):**
-  * `vw_UrunListesiDetayli`: Ürünleri alt kategori ve marka isimleriyle birleştirerek (`LEFT JOIN`) okunabilir tek bir tabloda sunar.
-  * `vw_SiparisOzetListesi`: Sipariş kayıtlarını müşteri adı, personel adı ve kampanya koduyla birleştirerek raporlamaya hazır hale getirir.
-* **Yönetici Analiz Raporları (Stored Procedures):**
-  * `sp_Ozel_EnCokSatanUrun`: Satış adedine göre en popüler ürünü getirir.
-  * `sp_Ozel_EnCokSatinAlanMusteri`: En yüksek adet ve harcama yapan müşteriyi analiz eder.
-  * `sp_Ozel_EnPahaliUrun`: Katalogdaki en yüksek fiyatlı ürünü ve mevcut stoğunu listeler.
-* **Performans İndeksleri:** Sık sorgulanan müşteri telefon numarası (`IX_Table_Customer_Phone`) ve ürün adı (`IX_Table_Product_ProductName`) alanları üzerinde Non-Clustered Index tanımlanmıştır.
+```mermaid
+erDiagram
+    Table_Category ||--o{ Table_SubCategory : "CategoryID"
+    Table_SubCategory ||--o{ Table_Product : "SubCategoryID"
+    Table_Brand ||--o{ Table_Product : "BrandID"
+    Table_Customer ||--o{ Table_Orders : "CustomerID"
+    Table_Employee ||--o{ Table_Orders : "EmployeeID"
+    Table_Campaign ||--o{ Table_Orders : "CampaignID"
+    Table_Orders ||--o{ Table_OrderDetail : "OrderID"
+    Table_Product ||--o{ Table_OrderDetail : "ProductID"
+    Table_Product ||--o{ Table_ProductBatch : "ProductID"
+    Table_Supplier ||--o{ Table_ProductBatch : "SupplierID"
+    Table_Product ||--o{ Table_StockMovement : "ProductID"
 
----
-
-## Kurulum Adımları
-
-Betik tüm MS SQL Server sürümleriyle (2014, 2016, 2017, 2019, 2022) tam uyumludur ve varsa eski kurulumu otomatik temizleyerek sıfırdan kurulum yapar.
-
-1. Bu depodaki **`SupplementDB.sql`** dosyasına tıklayın ve sağ üstteki **Download raw file** simgesine basarak bilgisayarınıza indirin.
-2. **SQL Server Management Studio (SSMS)** programını açın ve yerel sunucunuza bağlanın.
-3. İndirdiğiniz `SupplementDB.sql` dosyasını SSMS içine sürükleyin (veya `File -> Open -> File` menüsünden açın).
-4. Herhangi bir satırı seçmeden doğrudan **`F5`** tuşuna (veya üst menüdeki **Execute** butonuna) basın.
-5. Alt kısımda **`Commands completed successfully`** mesajını gördüğünüzde **`supplement`** veritabanı tüm tabloları, başlangıç verileri, view'ları ve stored procedure'leriyle kullanıma hazırdır.
-
----
-
-## C# Bağlantı Yapılandırması (App.config / ConnectionString)
-
-C# Windows Forms projesini kendi bilgisayarınızda çalıştırırken bağlantı dizesindeki (`ConnectionString`) `Data Source` alanını kendi SQL Server sunucu adınıza göre güncellemeniz yeterlidir:
-
-```xml
-Data Source=.;Initial Catalog=supplement;Integrated Security=True
+    Table_Category {
+        int CategoryID PK
+        varchar CategoryName
+    }
+    Table_SubCategory {
+        int SubCategoryID PK
+        int CategoryID FK
+        varchar SubCategoryName
+    }
+    Table_Brand {
+        int BrandID PK
+        varchar BrandName
+        varchar Country
+    }
+    Table_Product {
+        int ProductID PK
+        int SubCategoryID FK
+        int BrandID FK
+        varchar Barcode
+        varchar ProductName
+        varchar Flavor
+        int WeightGram
+        decimal BuyPrice
+        decimal SellPrice
+        int Stock
+        int CriticalStock
+    }
+    Table_Customer {
+        int CustomerID PK
+        varchar CustomerType
+        varchar FirstName
+        varchar LastName
+        varchar Phone
+        varchar City
+        varchar Address
+        int Points
+        varchar Gender
+    }
+    Table_Employee {
+        int EmployeeID PK
+        varchar FullName
+        varchar Role
+        varchar Username
+        varchar Password
+    }
+    Table_Campaign {
+        int CampaignID PK
+        varchar CouponCode
+        int DiscountRate
+        date EndDate
+    }
+    Table_Orders {
+        int OrderID PK
+        int CustomerID FK
+        int EmployeeID FK
+        int CampaignID FK
+        varchar SalesType
+        varchar PaymentType
+        varchar OrderStatus
+        datetime OrderDate
+        decimal TotalPrice
+    }
+    Table_OrderDetail {
+        int DetailID PK
+        int OrderID FK
+        int ProductID FK
+        int Quantity
+        decimal UnitPrice
+        decimal SubTotal
+    }
+    Table_Supplier {
+        int SupplierID PK
+        varchar SupplierName
+        varchar Phone
+        varchar City
+    }
+    Table_ProductBatch {
+        int BatchID PK
+        int ProductID FK
+        int SupplierID FK
+        varchar BatchNo
+        date ExpirationDate
+        int Quantity
+    }
+    Table_StockMovement {
+        int MovementID PK
+        int ProductID FK
+        varchar MovementType
+        int Quantity
+        datetime MovementDate
+        varchar Note
+    }
