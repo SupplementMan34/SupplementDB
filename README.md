@@ -136,3 +136,50 @@ erDiagram
         datetime MovementDate
         varchar Note
     }
+# Supplement Otomasyonu (C# Windows Forms & MS SQL Server)
+
+Bu proje, bir supplement (sporcu gıdası) satış mağazasının müşteri, ürün, tedarikçi ve sipariş süreçlerini yönetmek için geliştirilmiş **C# Windows Forms** ve **MS SQL Server** tabanlı bir otomasyon uygulamasıdır.
+
+## Öne Çıkan Özellikler
+
+### Veritabanı (`SupplementDB.sql`)
+
+* **İlişkisel Tablo Yapısı:** Ürün, kategori, alt kategori, marka, müşteri, personel, kampanya, sipariş, sipariş detayı, tedarikçi, parti ve stok hareketi tabloları (`Foreign Key` ilişkileriyle).
+* **View'lar (2 Adet):**
+  * `vw_UrunListesiDetayli`
+  * `vw_SiparisOzetListesi`
+* **Index'ler (3 Adet):**
+  * `IX_Table_Customer_Phone` (`Table_Customer`)
+  * `IX_Table_Product_ProductName` (`Table_Product`)
+  * `IX_Table_Supplier_SupplierName` (`Table_Supplier`)
+* **Trigger'lar (2 Adet):**
+  * `trg_Product_Log` (`AFTER INSERT, UPDATE`): Ürün eklendiğinde veya stok miktarı güncellendiğinde `Table_StockMovement` tablosuna otomatik kayıt ekler.
+  * `trg_Customer_InsteadOfDelete` (`INSTEAD OF DELETE`): Kayıtlı siparişi bulunan müşterinin silinmesini engeller ve kullanıcıya uyarı mesajı (`RAISERROR`) döndürür.
+* **Stored Procedure'ler:** CRUD işlemleri (`sp_new_*`), kullanıcı giriş doğrulama (`sp_new_Employee_Login`), açılır kutu verileri (`sp_new_Combo_*`) ve özel rapor sorguları (`sp_Ozel_EnCokSatanUrun`, `sp_Ozel_EnCokSatinAlanMusteri`, `sp_Ozel_EnPahaliUrun`).
+* **Örnek Veriler:** Test amaçlı müşteriler, tedarikçiler, ürünler ve örnek sipariş kayıtları dahil edilmiştir.
+
+### Uygulama (C# Windows Forms)
+
+* Müşteri, ürün ve sipariş yönetimi formları.
+* Boş satır (`IsNewRow`), `DBNull`, eksik seçim ve geçersiz girişlere karşı güvenli hata kontrolleri (`try-catch`).
+
+## Klasör Yapısı
+
+```text
+SupplementOtomasyonu/
+├── supplement/              # C# kaynak kodları, formlar, App.config ve .csproj
+├── supplement.slnx          # Visual Studio çözüm dosyası
+├── SupplementDB.sql         # Veritabanı şeması, nesneler ve örnek veriler
+└── README.md                # Proje dokümantasyonu
+```
+
+## Kurulum ve Çalıştırma
+
+1. **Veritabanını Oluşturun:** `SupplementDB.sql` dosyasını **SQL Server Management Studio (SSMS)** ile açın ve `master` veritabanı seçiliyken çalıştırın (`F5`).
+2. **Bağlantı Ayarını Güncelleyin:** `supplement.slnx` dosyasını Visual Studio ile açın. `supplement/App.config` içindeki `Data Source` değerini kendi SQL Server adresinize göre (örneğin `.` veya `localhost`) güncelleyin.
+3. **Uygulamayı Başlatın:** Visual Studio'da `F5` tuşuna basın. (`bin` ve `obj` klasörleri derleme sırasında otomatik olarak yeniden oluşturulur.)
+
+### Varsayılan Giriş Bilgileri
+
+* **Kullanıcı Adı:** `admin`
+* **Şifre:** `admin`
