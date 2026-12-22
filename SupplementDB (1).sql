@@ -1,0 +1,891 @@
+USE [master]
+GO
+/****** Object:  Database [supplement]    Script Date: 16.12.2026 13:04:37 ******/
+CREATE DATABASE [supplement]
+ CONTAINMENT = NONE
+ ON  PRIMARY 
+( NAME = N'supplement', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\supplement.mdf' , SIZE = 8192KB , MAXSIZE = UNLIMITED, FILEGROWTH = 65536KB )
+ LOG ON 
+( NAME = N'supplement_log', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\supplement_log.ldf' , SIZE = 8192KB , MAXSIZE = 2048GB , FILEGROWTH = 65536KB )
+ WITH CATALOG_COLLATION = DATABASE_DEFAULT, LEDGER = OFF
+GO
+ALTER DATABASE [supplement] SET COMPATIBILITY_LEVEL = 170
+GO
+IF (1 = FULLTEXTSERVICEPROPERTY('IsFullTextInstalled'))
+begin
+EXEC [supplement].[dbo].[sp_fulltext_database] @action = 'enable'
+end
+GO
+ALTER DATABASE [supplement] SET ANSI_NULL_DEFAULT OFF 
+GO
+ALTER DATABASE [supplement] SET ANSI_NULLS OFF 
+GO
+ALTER DATABASE [supplement] SET ANSI_PADDING OFF 
+GO
+ALTER DATABASE [supplement] SET ANSI_WARNINGS OFF 
+GO
+ALTER DATABASE [supplement] SET ARITHABORT OFF 
+GO
+ALTER DATABASE [supplement] SET AUTO_CLOSE OFF 
+GO
+ALTER DATABASE [supplement] SET AUTO_SHRINK OFF 
+GO
+ALTER DATABASE [supplement] SET AUTO_UPDATE_STATISTICS ON 
+GO
+ALTER DATABASE [supplement] SET CURSOR_CLOSE_ON_COMMIT OFF 
+GO
+ALTER DATABASE [supplement] SET CURSOR_DEFAULT  GLOBAL 
+GO
+ALTER DATABASE [supplement] SET CONCAT_NULL_YIELDS_NULL OFF 
+GO
+ALTER DATABASE [supplement] SET NUMERIC_ROUNDABORT OFF 
+GO
+ALTER DATABASE [supplement] SET QUOTED_IDENTIFIER OFF 
+GO
+ALTER DATABASE [supplement] SET RECURSIVE_TRIGGERS OFF 
+GO
+ALTER DATABASE [supplement] SET  DISABLE_BROKER 
+GO
+ALTER DATABASE [supplement] SET AUTO_UPDATE_STATISTICS_ASYNC OFF 
+GO
+ALTER DATABASE [supplement] SET DATE_CORRELATION_OPTIMIZATION OFF 
+GO
+ALTER DATABASE [supplement] SET TRUSTWORTHY OFF 
+GO
+ALTER DATABASE [supplement] SET ALLOW_SNAPSHOT_ISOLATION OFF 
+GO
+ALTER DATABASE [supplement] SET PARAMETERIZATION SIMPLE 
+GO
+ALTER DATABASE [supplement] SET READ_COMMITTED_SNAPSHOT OFF 
+GO
+ALTER DATABASE [supplement] SET HONOR_BROKER_PRIORITY OFF 
+GO
+ALTER DATABASE [supplement] SET RECOVERY FULL 
+GO
+ALTER DATABASE [supplement] SET  MULTI_USER 
+GO
+ALTER DATABASE [supplement] SET PAGE_VERIFY CHECKSUM  
+GO
+ALTER DATABASE [supplement] SET DB_CHAINING OFF 
+GO
+ALTER DATABASE [supplement] SET FILESTREAM( NON_TRANSACTED_ACCESS = OFF ) 
+GO
+ALTER DATABASE [supplement] SET TARGET_RECOVERY_TIME = 60 SECONDS 
+GO
+ALTER DATABASE [supplement] SET DELAYED_DURABILITY = DISABLED 
+GO
+ALTER DATABASE [supplement] SET OPTIMIZED_LOCKING = OFF 
+GO
+ALTER DATABASE [supplement] SET ACCELERATED_DATABASE_RECOVERY = OFF  
+GO
+EXEC sys.sp_db_vardecimal_storage_format N'supplement', N'ON'
+GO
+ALTER DATABASE [supplement] SET QUERY_STORE = ON
+GO
+ALTER DATABASE [supplement] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_POLICY = (STALE_QUERY_THRESHOLD_DAYS = 30), DATA_FLUSH_INTERVAL_SECONDS = 900, INTERVAL_LENGTH_MINUTES = 60, MAX_STORAGE_SIZE_MB = 1000, QUERY_CAPTURE_MODE = AUTO, SIZE_BASED_CLEANUP_MODE = AUTO, MAX_PLANS_PER_QUERY = 200, WAIT_STATS_CAPTURE_MODE = ON)
+GO
+USE [supplement]
+GO
+/****** Object:  Table [dbo].[Table_SubCategory]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_SubCategory](
+	[SubCategoryID] [int] IDENTITY(1,1) NOT NULL,
+	[CategoryID] [int] NULL,
+	[SubCategoryName] [varchar](50) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[SubCategoryID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Table_Brand]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_Brand](
+	[BrandID] [int] IDENTITY(1,1) NOT NULL,
+	[BrandName] [varchar](50) NULL,
+	[Country] [varchar](50) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[BrandID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Table_Product]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_Product](
+	[ProductID] [int] IDENTITY(1,1) NOT NULL,
+	[SubCategoryID] [int] NULL,
+	[BrandID] [int] NULL,
+	[Barcode] [varchar](30) NULL,
+	[ProductName] [varchar](100) NULL,
+	[Flavor] [varchar](30) NULL,
+	[WeightGram] [int] NULL,
+	[BuyPrice] [decimal](10, 2) NULL,
+	[SellPrice] [decimal](10, 2) NULL,
+	[Stock] [int] NULL,
+	[CriticalStock] [int] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ProductID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  View [dbo].[vw_UrunListesiDetayli]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE VIEW [dbo].[vw_UrunListesiDetayli]
+AS
+SELECT 
+    p.ProductID,
+    p.ProductName AS UrunAdi,
+    sc.SubCategoryName AS AltKategori,
+    b.BrandName AS Marka,
+    p.Flavor AS Aroma,
+    p.WeightGram AS Gramaj,
+    p.BuyPrice AS AlisFiyati,
+    p.SellPrice AS SatisFiyati,
+    p.Stock AS Stok,
+    p.CriticalStock AS KritikStok
+FROM Table_Product p
+LEFT JOIN Table_SubCategory sc ON p.SubCategoryID = sc.SubCategoryID
+LEFT JOIN Table_Brand b ON p.BrandID = b.BrandID;
+GO
+/****** Object:  Table [dbo].[Table_Customer]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_Customer](
+	[CustomerID] [int] IDENTITY(1,1) NOT NULL,
+	[CustomerType] [varchar](20) NULL,
+	[FirstName] [varchar](50) NULL,
+	[LastName] [varchar](50) NULL,
+	[Phone] [varchar](20) NULL,
+	[City] [varchar](50) NULL,
+	[Address] [varchar](200) NULL,
+	[Points] [int] NULL,
+	[Gender] [varchar](10) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[CustomerID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Table_Employee]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_Employee](
+	[EmployeeID] [int] IDENTITY(1,1) NOT NULL,
+	[FullName] [varchar](80) NULL,
+	[Role] [varchar](30) NULL,
+	[Username] [varchar](30) NULL,
+	[Password] [varchar](30) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[EmployeeID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Table_Campaign]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_Campaign](
+	[CampaignID] [int] IDENTITY(1,1) NOT NULL,
+	[CouponCode] [varchar](20) NULL,
+	[DiscountRate] [int] NULL,
+	[EndDate] [date] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[CampaignID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Table_Orders]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_Orders](
+	[OrderID] [int] IDENTITY(1,1) NOT NULL,
+	[CustomerID] [int] NULL,
+	[EmployeeID] [int] NULL,
+	[CampaignID] [int] NULL,
+	[SalesType] [varchar](20) NULL,
+	[PaymentType] [varchar](20) NULL,
+	[OrderStatus] [varchar](20) NULL,
+	[OrderDate] [datetime] NULL,
+	[TotalPrice] [decimal](10, 2) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[OrderID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  View [dbo].[vw_SiparisOzetListesi]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE VIEW [dbo].[vw_SiparisOzetListesi]
+AS
+SELECT 
+    o.OrderID,
+    cust.FirstName + ' ' + cust.LastName AS Musteri,
+    emp.FullName AS Personel,
+    camp.CouponCode AS Kampanya,
+    o.SalesType AS SatisTipi,
+    o.PaymentType AS OdemeTipi,
+    o.OrderStatus AS Durum,
+    o.OrderDate AS Tarih,
+    o.TotalPrice AS ToplamTutar
+FROM Table_Orders o
+LEFT JOIN Table_Customer cust ON o.CustomerID = cust.CustomerID
+LEFT JOIN Table_Employee emp ON o.EmployeeID = emp.EmployeeID
+LEFT JOIN Table_Campaign camp ON o.CampaignID = camp.CampaignID;
+GO
+/****** Object:  Table [dbo].[Table_Category]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_Category](
+	[CategoryID] [int] IDENTITY(1,1) NOT NULL,
+	[CategoryName] [varchar](50) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[CategoryID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Table_OrderDetail]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_OrderDetail](
+	[DetailID] [int] IDENTITY(1,1) NOT NULL,
+	[OrderID] [int] NULL,
+	[ProductID] [int] NULL,
+	[Quantity] [int] NULL,
+	[UnitPrice] [decimal](10, 2) NULL,
+	[SubTotal] [decimal](10, 2) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[DetailID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Table_ProductBatch]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_ProductBatch](
+	[BatchID] [int] IDENTITY(1,1) NOT NULL,
+	[ProductID] [int] NULL,
+	[SupplierID] [int] NULL,
+	[BatchNo] [varchar](30) NULL,
+	[ExpirationDate] [date] NULL,
+	[Quantity] [int] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[BatchID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Table_StockMovement]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_StockMovement](
+	[MovementID] [int] IDENTITY(1,1) NOT NULL,
+	[ProductID] [int] NULL,
+	[MovementType] [varchar](20) NULL,
+	[Quantity] [int] NULL,
+	[MovementDate] [datetime] NULL,
+	[Note] [varchar](100) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[MovementID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Table_Supplier]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Table_Supplier](
+	[SupplierID] [int] IDENTITY(1,1) NOT NULL,
+	[SupplierName] [varchar](100) NULL,
+	[Phone] [varchar](20) NULL,
+	[City] [varchar](50) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[SupplierID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+SET IDENTITY_INSERT [dbo].[Table_Brand] ON 
+
+INSERT [dbo].[Table_Brand] ([BrandID], [BrandName], [Country]) VALUES (1, N'Hardline', N'Türkiye')
+INSERT [dbo].[Table_Brand] ([BrandID], [BrandName], [Country]) VALUES (2, N'BigJoy', N'Türkiye')
+INSERT [dbo].[Table_Brand] ([BrandID], [BrandName], [Country]) VALUES (3, N'Optimum Nutrition', N'ABD')
+INSERT [dbo].[Table_Brand] ([BrandID], [BrandName], [Country]) VALUES (4, N'HIQ', N'Türkiye')
+INSERT [dbo].[Table_Brand] ([BrandID], [BrandName], [Country]) VALUES (5, N'Proteinocean', N'Türkiye')
+INSERT [dbo].[Table_Brand] ([BrandID], [BrandName], [Country]) VALUES (6, N'Hardline', NULL)
+INSERT [dbo].[Table_Brand] ([BrandID], [BrandName], [Country]) VALUES (7, N'BigJoy', NULL)
+INSERT [dbo].[Table_Brand] ([BrandID], [BrandName], [Country]) VALUES (8, N'Optimum Nutrition', NULL)
+INSERT [dbo].[Table_Brand] ([BrandID], [BrandName], [Country]) VALUES (9, N'HIQ', NULL)
+INSERT [dbo].[Table_Brand] ([BrandID], [BrandName], [Country]) VALUES (10, N'Proteinocean', NULL)
+SET IDENTITY_INSERT [dbo].[Table_Brand] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Table_Campaign] ON 
+
+INSERT [dbo].[Table_Campaign] ([CampaignID], [CouponCode], [DiscountRate], [EndDate]) VALUES (1, N'YOK (İndirimsiz)', 0, CAST(N'2027-12-31' AS Date))
+INSERT [dbo].[Table_Campaign] ([CampaignID], [CouponCode], [DiscountRate], [EndDate]) VALUES (2, N'YAZ10 (%10 İndirim)', 10, CAST(N'2027-12-31' AS Date))
+INSERT [dbo].[Table_Campaign] ([CampaignID], [CouponCode], [DiscountRate], [EndDate]) VALUES (3, N'SPOR20 (%20 İndirim)', 20, CAST(N'2027-12-31' AS Date))
+SET IDENTITY_INSERT [dbo].[Table_Campaign] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Table_Category] ON 
+
+INSERT [dbo].[Table_Category] ([CategoryID], [CategoryName]) VALUES (1, N'Protein Tozu')
+INSERT [dbo].[Table_Category] ([CategoryID], [CategoryName]) VALUES (2, N'Performans & Güç')
+INSERT [dbo].[Table_Category] ([CategoryID], [CategoryName]) VALUES (3, N'Amino Asit')
+INSERT [dbo].[Table_Category] ([CategoryID], [CategoryName]) VALUES (4, N'Vitamin & Sağlık')
+SET IDENTITY_INSERT [dbo].[Table_Category] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Table_Customer] ON 
+
+INSERT [dbo].[Table_Customer] ([CustomerID], [CustomerType], [FirstName], [LastName], [Phone], [City], [Address], [Points], [Gender]) VALUES (1, N'bireysel', N'ahmet', N'taş', N'05323736060', N'ankara', N'tekirdağ', 5, N'erkek')
+INSERT [dbo].[Table_Customer] ([CustomerID], [CustomerType], [FirstName], [LastName], [Phone], [City], [Address], [Points], [Gender]) VALUES (2, N'bireysel', N'ayşe', N'top', N'05324566879', N'izmir', N'adıyaman', 31, N'kız')
+SET IDENTITY_INSERT [dbo].[Table_Customer] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Table_Employee] ON 
+
+INSERT [dbo].[Table_Employee] ([EmployeeID], [FullName], [Role], [Username], [Password]) VALUES (3, N'Yönetici', N'Admin', N'admin', N'admin')
+SET IDENTITY_INSERT [dbo].[Table_Employee] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Table_Product] ON 
+
+INSERT [dbo].[Table_Product] ([ProductID], [SubCategoryID], [BrandID], [Barcode], [ProductName], [Flavor], [WeightGram], [BuyPrice], [SellPrice], [Stock], [CriticalStock]) VALUES (1, 2, 5, N'8691234567890', N'Whey Protein', N'Çikolata', 2300, CAST(1200.00 AS Decimal(10, 2)), CAST(1650.00 AS Decimal(10, 2)), 40, 10)
+INSERT [dbo].[Table_Product] ([ProductID], [SubCategoryID], [BrandID], [Barcode], [ProductName], [Flavor], [WeightGram], [BuyPrice], [SellPrice], [Stock], [CriticalStock]) VALUES (2, 7, 2, N'678567585', N'mss', N'sade', 120, CAST(200.00 AS Decimal(10, 2)), CAST(300.00 AS Decimal(10, 2)), 50, 10)
+SET IDENTITY_INSERT [dbo].[Table_Product] OFF
+GO
+SET IDENTITY_INSERT [dbo].[Table_SubCategory] ON 
+
+INSERT [dbo].[Table_SubCategory] ([SubCategoryID], [CategoryID], [SubCategoryName]) VALUES (2, 1, N'Whey Protein')
+INSERT [dbo].[Table_SubCategory] ([SubCategoryID], [CategoryID], [SubCategoryName]) VALUES (3, 1, N'İzole Protein')
+INSERT [dbo].[Table_SubCategory] ([SubCategoryID], [CategoryID], [SubCategoryName]) VALUES (4, 2, N'Kreatin Monohidrat')
+INSERT [dbo].[Table_SubCategory] ([SubCategoryID], [CategoryID], [SubCategoryName]) VALUES (5, 2, N'Pre-Workout')
+INSERT [dbo].[Table_SubCategory] ([SubCategoryID], [CategoryID], [SubCategoryName]) VALUES (6, 3, N'BCAA & EAA')
+INSERT [dbo].[Table_SubCategory] ([SubCategoryID], [CategoryID], [SubCategoryName]) VALUES (7, 4, N'Multivitamin & Mineral')
+SET IDENTITY_INSERT [dbo].[Table_SubCategory] OFF
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [IX_Table_Customer_Phone]    Script Date: 16.12.2026 13:04:38 ******/
+CREATE NONCLUSTERED INDEX [IX_Table_Customer_Phone] ON [dbo].[Table_Customer]
+(
+	[Phone] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [IX_Table_Product_ProductName]    Script Date: 16.12.2026 13:04:38 ******/
+CREATE NONCLUSTERED INDEX [IX_Table_Product_ProductName] ON [dbo].[Table_Product]
+(
+	[ProductName] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[Table_OrderDetail]  WITH CHECK ADD FOREIGN KEY([OrderID])
+REFERENCES [dbo].[Table_Orders] ([OrderID])
+GO
+ALTER TABLE [dbo].[Table_OrderDetail]  WITH CHECK ADD FOREIGN KEY([ProductID])
+REFERENCES [dbo].[Table_Product] ([ProductID])
+GO
+ALTER TABLE [dbo].[Table_Orders]  WITH CHECK ADD FOREIGN KEY([CampaignID])
+REFERENCES [dbo].[Table_Campaign] ([CampaignID])
+GO
+ALTER TABLE [dbo].[Table_Orders]  WITH CHECK ADD FOREIGN KEY([CustomerID])
+REFERENCES [dbo].[Table_Customer] ([CustomerID])
+GO
+ALTER TABLE [dbo].[Table_Orders]  WITH CHECK ADD FOREIGN KEY([EmployeeID])
+REFERENCES [dbo].[Table_Employee] ([EmployeeID])
+GO
+ALTER TABLE [dbo].[Table_Product]  WITH CHECK ADD FOREIGN KEY([BrandID])
+REFERENCES [dbo].[Table_Brand] ([BrandID])
+GO
+ALTER TABLE [dbo].[Table_Product]  WITH CHECK ADD FOREIGN KEY([SubCategoryID])
+REFERENCES [dbo].[Table_SubCategory] ([SubCategoryID])
+GO
+ALTER TABLE [dbo].[Table_ProductBatch]  WITH CHECK ADD FOREIGN KEY([ProductID])
+REFERENCES [dbo].[Table_Product] ([ProductID])
+GO
+ALTER TABLE [dbo].[Table_ProductBatch]  WITH CHECK ADD FOREIGN KEY([SupplierID])
+REFERENCES [dbo].[Table_Supplier] ([SupplierID])
+GO
+ALTER TABLE [dbo].[Table_StockMovement]  WITH CHECK ADD FOREIGN KEY([ProductID])
+REFERENCES [dbo].[Table_Product] ([ProductID])
+GO
+ALTER TABLE [dbo].[Table_SubCategory]  WITH CHECK ADD FOREIGN KEY([CategoryID])
+REFERENCES [dbo].[Table_Category] ([CategoryID])
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Combo_Campaign]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_Combo_Campaign]
+AS
+BEGIN
+    SELECT CampaignID, CouponCode FROM Table_Campaign;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Combo_Customer]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_Combo_Customer]
+AS
+BEGIN
+    SELECT CustomerID, FirstName + ' ' + LastName AS AdSoyad FROM Table_Customer;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Combo_Employee]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_Combo_Employee]
+AS
+BEGIN
+    SELECT EmployeeID, FullName FROM Table_Employee;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Combo_OrderStatus]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_Combo_OrderStatus]
+AS
+BEGIN
+    SELECT DISTINCT OrderStatus FROM Table_Orders WHERE OrderStatus IS NOT NULL;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Combo_PaymentType]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_Combo_PaymentType]
+AS
+BEGIN
+    SELECT DISTINCT PaymentType FROM Table_Orders WHERE PaymentType IS NOT NULL;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Combo_Product]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_Combo_Product]
+AS
+BEGIN
+    SELECT ProductID, ProductName + ' (Stok: ' + CAST(Stock AS NVARCHAR(10)) + ')' AS UrunBilgi FROM Table_Product;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Combo_SalesType]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_Combo_SalesType]
+AS
+BEGIN
+    SELECT DISTINCT SalesType FROM Table_Orders WHERE SalesType IS NOT NULL;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_delete_Table_Customer]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_delete_Table_Customer]
+    @CustomerID INT
+AS
+BEGIN
+    DELETE FROM Table_Customer
+    WHERE CustomerID = @CustomerID;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_delete_Table_Orders]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_new_delete_Table_Orders]
+    @OrderID INT
+AS
+BEGIN
+    DELETE FROM Table_OrderDetail WHERE OrderID = @OrderID;
+    DELETE FROM Table_Orders WHERE OrderID = @OrderID;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_delete_Table_Product]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_delete_Table_Product]
+    @ProductID INT
+AS
+BEGIN
+    DELETE FROM Table_Product
+    WHERE ProductID = @ProductID;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Employee_Login]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_Employee_Login]
+    @Username NVARCHAR(50),
+    @Password NVARCHAR(50)
+AS
+BEGIN
+    SELECT COUNT(*) 
+    FROM Table_Employee 
+    WHERE Username = @Username AND Password = @Password;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_insert_Table_Customer]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_insert_Table_Customer]
+    @CustomerType VARCHAR(20),
+    @FirstName VARCHAR(50),
+    @LastName VARCHAR(50),
+    @Gender VARCHAR(10),
+    @City VARCHAR(50),
+    @Phone VARCHAR(20),
+    @Address VARCHAR(200),
+    @Points INT
+AS
+BEGIN
+    INSERT INTO Table_Customer (CustomerType, FirstName, LastName, Gender, City, Phone, Address, Points)
+    VALUES (@CustomerType, @FirstName, @LastName, @Gender, @City, @Phone, @Address, @Points);
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_insert_Table_OrderDetail]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_insert_Table_OrderDetail]
+    @OrderID INT,
+    @ProductID INT,
+    @Quantity INT
+AS
+BEGIN
+    DECLARE @UnitPrice DECIMAL(18,2);
+    DECLARE @SubTotal DECIMAL(18,2);
+    DECLARE @DiscountRate DECIMAL(18,2) = 0;
+
+    SELECT @UnitPrice = SellPrice FROM Table_Product WHERE ProductID = @ProductID;
+    SET @SubTotal = @UnitPrice * @Quantity;
+
+    INSERT INTO Table_OrderDetail (OrderID, ProductID, Quantity, UnitPrice, SubTotal)
+    VALUES (@OrderID, @ProductID, @Quantity, @UnitPrice, @SubTotal);
+
+    UPDATE Table_Product 
+    SET Stock = Stock - @Quantity 
+    WHERE ProductID = @ProductID;
+
+    INSERT INTO Table_StockMovement (ProductID, MovementType, Quantity, MovementDate, Note)
+    VALUES (@ProductID, 'Çıkış (Satış)', @Quantity, GETDATE(), 'Sipariş No: ' + CAST(@OrderID AS NVARCHAR(10)));
+
+    SELECT @DiscountRate = ISNULL(c.DiscountRate, 0)
+    FROM Table_Orders o
+    LEFT JOIN Table_Campaign c ON o.CampaignID = c.CampaignID
+    WHERE o.OrderID = @OrderID;
+
+    UPDATE Table_Orders
+    SET TotalPrice = (SELECT ISNULL(SUM(SubTotal), 0) FROM Table_OrderDetail WHERE OrderID = @OrderID) * (1 - (@DiscountRate / 100.0))
+    WHERE OrderID = @OrderID;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_insert_Table_Orders]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_new_insert_Table_Orders]
+    @CustomerID INT,
+    @EmployeeID INT,
+    @CampaignID INT,
+    @SalesType NVARCHAR(50),
+    @PaymentType NVARCHAR(50),
+    @OrderStatus NVARCHAR(50)
+AS
+BEGIN
+    INSERT INTO Table_Orders (CustomerID, EmployeeID, CampaignID, SalesType, PaymentType, OrderStatus, OrderDate, TotalPrice)
+    VALUES (@CustomerID, @EmployeeID, @CampaignID, @SalesType, @PaymentType, @OrderStatus, GETDATE(), 0);
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_insert_Table_Product]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_insert_Table_Product]
+    @SubCategoryID INT,
+    @BrandID INT,
+    @Barcode VARCHAR(50),
+    @ProductName VARCHAR(100),
+    @Flavor VARCHAR(50),
+    @WeightGram INT,
+    @BuyPrice DECIMAL(10,2),
+    @SellPrice DECIMAL(10,2),
+    @Stock INT,
+    @CriticalStock INT
+AS
+BEGIN
+    INSERT INTO Table_Product (SubCategoryID, BrandID, Barcode, ProductName, Flavor, WeightGram, BuyPrice, SellPrice, Stock, CriticalStock)
+    VALUES (@SubCategoryID, @BrandID, @Barcode, @ProductName, @Flavor, @WeightGram, @BuyPrice, @SellPrice, @Stock, @CriticalStock);
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Table_Customer]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_Table_Customer]
+AS
+BEGIN
+    SELECT * FROM Table_Customer;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Table_OrderDetail]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_new_Table_OrderDetail]
+    @OrderID INT
+AS
+BEGIN
+    SELECT 
+        od.DetailID,
+        od.OrderID,
+        p.ProductName AS UrunAdi,
+        od.Quantity AS Adet,
+        od.UnitPrice AS BirimFiyat,
+        od.SubTotal AS AraToplam
+    FROM Table_OrderDetail od
+    INNER JOIN Table_Product p ON od.ProductID = p.ProductID
+    WHERE od.OrderID = @OrderID;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Table_Orders]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [dbo].[sp_new_Table_Orders]
+AS
+BEGIN
+    SELECT 
+        o.OrderID,
+        c.FirstName + ' ' + c.LastName AS Musteri,
+        e.FullName AS Personel,
+        cmp.CouponCode AS Kampanya,
+        o.SalesType,
+        o.PaymentType,
+        o.OrderStatus,
+        o.OrderDate,
+        o.TotalPrice
+    FROM Table_Orders o
+    LEFT JOIN Table_Customer c ON o.CustomerID = c.CustomerID
+    LEFT JOIN Table_Employee e ON o.EmployeeID = e.EmployeeID
+    LEFT JOIN Table_Campaign cmp ON o.CampaignID = cmp.CampaignID
+    ORDER BY o.OrderID DESC;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_Table_Product]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_Table_Product]
+AS
+BEGIN
+    SELECT * FROM Table_Product;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_update_Table_Customer]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_update_Table_Customer]
+    @CustomerID INT,
+    @CustomerType VARCHAR(20),
+    @FirstName VARCHAR(50),
+    @LastName VARCHAR(50),
+    @Gender VARCHAR(10),
+    @City VARCHAR(50),
+    @Phone VARCHAR(20),
+    @Address VARCHAR(200),
+    @Points INT
+AS
+BEGIN
+    UPDATE Table_Customer
+    SET CustomerType = @CustomerType,
+        FirstName = @FirstName,
+        LastName = @LastName,
+        Gender = @Gender,
+        City = @City,
+        Phone = @Phone,
+        Address = @Address,
+        Points = @Points
+    WHERE CustomerID = @CustomerID;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_new_update_Table_Product]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_new_update_Table_Product]
+    @ProductID INT,
+    @SubCategoryID INT,
+    @BrandID INT,
+    @Barcode VARCHAR(50),
+    @ProductName VARCHAR(100),
+    @Flavor VARCHAR(50),
+    @WeightGram INT,
+    @BuyPrice DECIMAL(10,2),
+    @SellPrice DECIMAL(10,2),
+    @Stock INT,
+    @CriticalStock INT
+AS
+BEGIN
+    UPDATE Table_Product
+    SET SubCategoryID = @SubCategoryID,
+        BrandID = @BrandID,
+        Barcode = @Barcode,
+        ProductName = @ProductName,
+        Flavor = @Flavor,
+        WeightGram = @WeightGram,
+        BuyPrice = @BuyPrice,
+        SellPrice = @SellPrice,
+        Stock = @Stock,
+        CriticalStock = @CriticalStock
+    WHERE ProductID = @ProductID;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Ozel_EnCokSatanUrun]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_Ozel_EnCokSatanUrun]
+AS
+BEGIN
+    SELECT TOP 1 
+        p.ProductName AS UrunAdi,
+        SUM(od.Quantity) AS ToplamSatisAdedi
+    FROM Table_Product p
+    INNER JOIN Table_OrderDetail od ON p.ProductID = od.ProductID
+    GROUP BY p.ProductName
+    ORDER BY ToplamSatisAdedi DESC;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Ozel_EnCokSatinAlanMusteri]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_Ozel_EnCokSatinAlanMusteri]
+AS
+BEGIN
+    SELECT TOP 1 
+        c.FirstName + ' ' + c.LastName AS MusteriAdi,
+        SUM(od.Quantity) AS ToplamAlinanUrunAdedi,
+        SUM(od.SubTotal) AS ToplamHarcama
+    FROM Table_Customer c
+    INNER JOIN Table_Orders o ON c.CustomerID = o.CustomerID
+    INNER JOIN Table_OrderDetail od ON o.OrderID = od.OrderID
+    GROUP BY c.FirstName, c.LastName
+    ORDER BY ToplamAlinanUrunAdedi DESC;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Ozel_EnPahaliUrun]    Script Date: 16.12.2026 13:04:38 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_Ozel_EnPahaliUrun]
+AS
+BEGIN
+    SELECT TOP 1 ProductName AS UrunAdi, SellPrice AS SatisFiyati, Stock AS Stok
+    FROM Table_Product
+    ORDER BY SellPrice DESC;
+END
+GO
+USE [master]
+GO
+ALTER DATABASE [supplement] SET  READ_WRITE 
+GO
